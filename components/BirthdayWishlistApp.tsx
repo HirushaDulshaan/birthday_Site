@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import confetti from "canvas-confetti";
 import {
   Sparkles,
@@ -11,7 +12,6 @@ import {
   ExternalLink,
   Pencil,
   Trash2,
-  Search,
   Gift,
   PartyPopper,
   Check,
@@ -32,6 +32,8 @@ import {
 import WishModal from "@/components/WishModal";
 import ShareModal from "@/components/ShareModal";
 import BirthdayCountdown from "@/components/BirthdayCountdown";
+import MemoriesGallery from "@/components/MemoriesGallery";
+import FloatingPhotoBackground from "@/components/FloatingPhotoBackground";
 
 const STORAGE_KEY_WISHES = "chapter23_wishes_v1";
 const STORAGE_KEY_NAME = "chapter23_recipient_name_v1";
@@ -63,14 +65,6 @@ export default function BirthdayWishlistApp() {
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const [isSubmittingQuick, setIsSubmittingQuick] = useState(false);
   const [justAddedToast, setJustAddedToast] = useState<string | null>(null);
-
-  const [selectedCategory, setSelectedCategory] = useState<
-    WishCategory | "all"
-  >("all");
-  const [selectedPriority, setSelectedPriority] = useState<
-    WishPriority | "all"
-  >("all");
-  const [searchQuery, setSearchQuery] = useState("");
 
   const [isWishModalOpen, setIsWishModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<WishItem | null>(null);
@@ -318,26 +312,11 @@ export default function BirthdayWishlistApp() {
     }
   };
 
-  const filteredWishes = useMemo(() => {
-    return wishes
-      .filter((item) => {
-        if (selectedCategory !== "all" && item.category !== selectedCategory) {
-          return false;
-        }
-        if (selectedPriority !== "all" && item.priority !== selectedPriority) {
-          return false;
-        }
-        if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase();
-          return (
-            item.title.toLowerCase().includes(q) ||
-            (item.notes?.toLowerCase().includes(q) ?? false)
-          );
-        }
-        return true;
-      })
-      .sort((a, b) => Number(Boolean(b.starred)) - Number(Boolean(a.starred)));
-  }, [wishes, selectedCategory, selectedPriority, searchQuery]);
+  const sortedWishes = useMemo(() => {
+    return [...wishes].sort(
+      (a, b) => Number(Boolean(b.starred)) - Number(Boolean(a.starred))
+    );
+  }, [wishes]);
 
   const dreamCount = useMemo(
     () => wishes.filter((w) => w.priority === "dream").length,
@@ -352,6 +331,7 @@ export default function BirthdayWishlistApp() {
         <div className="absolute top-1/4 -right-24 h-[28rem] w-[28rem] rounded-full bg-amber-100/60 blur-3xl" />
         <div className="absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-pink-200/35 blur-3xl" />
       </div>
+      <FloatingPhotoBackground />
 
       {/* Toast Notification */}
       {justAddedToast && (
@@ -418,9 +398,20 @@ export default function BirthdayWishlistApp() {
       </header>
 
       {/* Hero Section */}
-      <section className="mx-auto max-w-4xl px-4 sm:px-6 pt-10 pb-8 text-center animate-fade-in-up">
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-[#FCE4EC] to-[#FFF3E0] border border-rose-200/80 shadow-lg animate-float-slow">
-          <span className="text-3xl" role="img" aria-label="Birthday cake">
+      <section className="mx-auto max-w-4xl px-4 sm:px-6 pt-8 pb-8 text-center animate-fade-in-up">
+        <div className="relative mx-auto mb-6 h-32 w-32 sm:h-36 sm:w-36 animate-float-slow">
+          <div className="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-[#C84B70] via-[#D49B4B] to-[#F4B8CA] opacity-75 blur-sm" />
+          <div className="relative h-full w-full overflow-hidden rounded-full border-4 border-white shadow-xl bg-rose-50">
+            <Image
+              src="/photos/photo-10.jpg"
+              alt="Birthday Girl"
+              fill
+              sizes="144px"
+              priority
+              className="object-cover object-top"
+            />
+          </div>
+          <span className="absolute -bottom-1 -right-1 flex h-10 w-10 items-center justify-center rounded-full bg-white border border-rose-200 shadow-md text-lg">
             🎂
           </span>
         </div>
@@ -631,83 +622,6 @@ export default function BirthdayWishlistApp() {
           </form>
         </section>
 
-        {/* Filter & Search Bar */}
-        <section className="glass-card rounded-3xl p-4 sm:p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-            <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#A98893]" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search your wishes..."
-                className="w-full rounded-2xl border border-rose-100 bg-white/90 pl-10 pr-4 py-2.5 text-sm text-[#2C1820] placeholder:text-[#B99AA5] focus:border-[#C84B70] focus:outline-none"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-              <button
-                type="button"
-                onClick={() => setSelectedPriority("all")}
-                className={`whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
-                  selectedPriority === "all"
-                    ? "bg-[#2C1820] text-white"
-                    : "bg-white text-[#6D4C57] border border-rose-100 hover:bg-rose-50"
-                }`}
-              >
-                All Vibes
-              </button>
-              {(Object.keys(PRIORITIES) as WishPriority[]).map((pKey) => (
-                <button
-                  key={pKey}
-                  type="button"
-                  onClick={() => setSelectedPriority(pKey)}
-                  className={`whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
-                    selectedPriority === pKey
-                      ? "bg-[#C84B70] text-white"
-                      : "bg-white text-[#6D4C57] border border-rose-100 hover:bg-rose-50"
-                  }`}
-                >
-                  {PRIORITIES[pKey].short}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("all")}
-              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium border transition cursor-pointer ${
-                selectedCategory === "all"
-                  ? "bg-[#FCE4EC] text-[#A22F54] border-[#F4B8CA]"
-                  : "bg-white/80 text-[#6D4C57] border-rose-100 hover:bg-rose-50"
-              }`}
-            >
-              ✨ Everything
-            </button>
-            {(Object.keys(CATEGORIES) as WishCategory[]).map((catKey) => {
-              const cat = CATEGORIES[catKey];
-              const active = selectedCategory === catKey;
-              return (
-                <button
-                  key={catKey}
-                  type="button"
-                  onClick={() => setSelectedCategory(catKey)}
-                  className={`whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium border transition cursor-pointer ${
-                    active
-                      ? "bg-[#2C1820] text-white border-[#2C1820]"
-                      : "bg-white/80 text-[#6D4C57] border-rose-100 hover:bg-rose-50"
-                  }`}
-                >
-                  <span>{cat.emoji}</span>
-                  <span>{cat.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
         {/* Wishlist Grid */}
         {!hydrated ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -718,25 +632,21 @@ export default function BirthdayWishlistApp() {
               />
             ))}
           </div>
-        ) : filteredWishes.length === 0 ? (
+        ) : sortedWishes.length === 0 ? (
           <div className="glass-card rounded-3xl p-10 sm:p-14 text-center max-w-2xl mx-auto">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-[#C84B70]">
               <Gift className="h-7 w-7" />
             </div>
             <h2 className="font-editorial text-3xl font-semibold text-[#2C1820]">
-              {wishes.length === 0
-                ? "Your 23rd Birthday List is Ready!"
-                : "No wishes match that filter"}
+              Your 23rd Birthday List is Ready!
             </h2>
             <p className="mt-2 text-sm text-[#7B5864]">
-              {wishes.length === 0
-                ? "Type your first wish in the box above to get started!"
-                : "Try clearing your search or switching categories."}
+              Type your first wish in the box above to get started!
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredWishes.map((item) => {
+            {sortedWishes.map((item) => {
               const cat = CATEGORIES[item.category];
               const prio = PRIORITIES[item.priority];
               return (
@@ -846,6 +756,8 @@ export default function BirthdayWishlistApp() {
             })}
           </div>
         )}
+
+        <MemoriesGallery />
       </main>
 
       {/* Footer */}
