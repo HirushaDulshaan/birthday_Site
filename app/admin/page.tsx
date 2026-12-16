@@ -224,12 +224,7 @@ export default function AdminDashboardPage() {
             </button>
           </form>
 
-          <div className="text-center space-y-2 pt-2 border-t border-rose-100">
-            <p className="text-[11px] text-[#9A7783]">
-              Default password: <code className="font-mono font-semibold text-[#2C1820]">love23</code>{" "}
-              (set <code className="font-mono">ADMIN_PASSWORD</code> in{" "}
-              <code className="font-mono">.env.local</code> to change)
-            </p>
+          <div className="text-center pt-2 border-t border-rose-100">
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A22F54] hover:underline"
